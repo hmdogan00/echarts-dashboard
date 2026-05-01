@@ -1,14 +1,26 @@
-import type { MockDatasets } from './mockData'
+import type { BarDataPoint, LineDataPoint, MockDatasets } from './mockData'
 
 export type ChartType = 'bar' | 'line'
 
-export type ChartConfig = {
+type DatasetKeyFor<T> = {
+  [K in keyof MockDatasets]: MockDatasets[K] extends T ? K : never
+}[keyof MockDatasets]
+
+export type BarDatasetKey = DatasetKeyFor<BarDataPoint[]>
+export type LineDatasetKey = DatasetKeyFor<LineDataPoint[]>
+
+type CommonChartConfig = {
   id: string
   title: string
-  type: ChartType
-  datasetKey: keyof MockDatasets
   unit?: string
+  metric: string
+  yLabel: string
+  xLabel: string
 }
+
+export type ChartConfig =
+  | (CommonChartConfig & { type: 'bar'; datasetKey: BarDatasetKey })
+  | (CommonChartConfig & { type: 'line'; datasetKey: LineDatasetKey })
 
 export const chartConfigs: ChartConfig[] = [
   {
@@ -17,6 +29,9 @@ export const chartConfigs: ChartConfig[] = [
     type: 'bar',
     datasetKey: 'buyboxWinRate',
     unit: '%',
+    metric: 'Win Rate',
+    yLabel: 'Win Rate (%)',
+    xLabel: 'Brand',
   },
   {
     id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
@@ -24,6 +39,9 @@ export const chartConfigs: ChartConfig[] = [
     type: 'bar',
     datasetKey: 'stockAvailability',
     unit: '%',
+    metric: 'Availability',
+    yLabel: 'Availability (%)',
+    xLabel: 'Retailer',
   },
   {
     id: 'c3d4e5f6-a7b8-9012-cdef-123456789012',
@@ -31,6 +49,9 @@ export const chartConfigs: ChartConfig[] = [
     type: 'line',
     datasetKey: 'searchVisibility',
     unit: 'pts',
+    metric: 'Visibility',
+    yLabel: 'Visibility (pts)',
+    xLabel: 'Week',
   },
   {
     id: 'd4e5f6a7-b8c9-0123-defa-234567890123',
@@ -38,6 +59,9 @@ export const chartConfigs: ChartConfig[] = [
     type: 'line',
     datasetKey: 'revenueShare',
     unit: '%',
+    metric: 'Revenue Share',
+    yLabel: 'Revenue Share (%)',
+    xLabel: 'Week',
   },
 ]
 

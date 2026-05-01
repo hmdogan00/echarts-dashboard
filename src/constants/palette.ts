@@ -1,5 +1,4 @@
-// High-contrast, colorblind-friendly palette
-export const PALETTE: string[] = [
+export const PALETTE = [
   '#2563eb', // blue
   '#dc2626', // red
   '#16a34a', // green
@@ -10,4 +9,4 @@ export const PALETTE: string[] = [
   '#65a30d', // lime
   '#ea580c', // orange
   '#0f766e', // teal
-]
+] as const

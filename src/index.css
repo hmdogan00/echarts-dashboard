@@ -1,29 +1,40 @@
 @import "tailwindcss";
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@theme {
+  --color-bg: #0b0e14;
+  --color-surface: #111621;
+  --color-surface-2: #1a2232;
+  --color-border: #1e2736;
+  --color-border-strong: #2a3444;
+  --color-axis-tick: #64748b;
+  --color-axis-label: #94a3b8;
+  --color-grip: #334155;
+  --color-resize: #475569;
+  --color-text: #cbd5e1;
+  --color-text-strong: #e2e8f0;
+  --color-drop-placeholder: #3b82f6;
 }
 
 body {
-  background: #0b0e14;
+  background: var(--color-bg);
   font-family: system-ui, -apple-system, sans-serif;
-  color: #e2e8f0;
+  color: var(--color-text-strong);
 }
 
-/* Override placeholder color */
 .react-grid-item.react-grid-placeholder {
-  background: #3b82f6;
+  background: var(--color-drop-placeholder);
   border-radius: 4px;
 }
 
-/* Resize handle */
 .react-grid-item > .react-resizable-handle {
   opacity: 1;
   cursor: se-resize;
 }
 .react-grid-item > .react-resizable-handle::after {
-  border-right: 2px solid #475569;
-  border-bottom: 2px solid #475569;
+  border-right: 2px solid var(--color-resize);
+  border-bottom: 2px solid var(--color-resize);
+}
+
+.recharts-tooltip-cursor {
+  fill: rgb(80, 82, 99);
 }

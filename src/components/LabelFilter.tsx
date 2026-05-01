@@ -24,9 +24,9 @@ export function LabelFilter({ labels, activeLabels, colorMap, onChange }: Props)
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-3 py-2 border-t border-[#1e2736]">
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-3 py-2 border-t border-border">
       {labels.map((label) => {
-        const color = colorMap[label] ?? '#94a3b8'
+        const color = colorMap[label] ?? 'var(--color-axis-label)'
         const active = isActive(label)
         return (
           <button

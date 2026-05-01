@@ -6,59 +6,59 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  Label,
 } from 'recharts'
-import type { LineDataPoint } from '../constants/mockData'
-import { BaseChart } from './BaseChart'
+import type { ChartConfig } from '../constants/chartConfigs'
+import { axisStyle, chartColors, tooltipStyle, xLabelProps, yLabelProps } from '../constants/chartTheme'
+import { useChartData } from '../hooks/useChartData'
+import { ChartSkeleton } from './ChartSkeleton'
+import { ChartError } from './ChartError'
+
+type LineConfig = Extract<ChartConfig, { type: 'line' }>
 
 type Props = {
-  data: LineDataPoint[]
+  config: LineConfig
   colorMap: Record<string, string>
   activeLabels: string[]
-  unit?: string
 }
 
-export function LineChartCard({ data, colorMap, activeLabels, unit }: Props) {
+export function LineChartCard({ config, colorMap, activeLabels }: Props) {
+  const result = useChartData(config.datasetKey)
+
+  if (result.status === 'loading') return <ChartSkeleton />
+  if (result.status === 'error') {
+    return <ChartError message={result.error.message} onRetry={result.retry} />
+  }
+
+  const { unit, yLabel, xLabel } = config
+  const data = result.data
   const allLabels = Object.keys(data[0] ?? {}).filter((k) => k !== 'week')
   const labels =
     activeLabels.length === 0 ? allLabels : activeLabels.filter((l) => allLabels.includes(l))
 
   return (
-    <BaseChart>
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1e2736" />
-          <XAxis
-            dataKey="week"
-            tick={{ fontSize: 11, fill: '#64748b' }}
-            axisLine={{ stroke: '#1e2736' }}
-            tickLine={{ stroke: '#1e2736' }}
+    <ResponsiveContainer width="100%" height="100%">
+      <LineChart data={data} margin={{ top: 8, right: 16, left: 16, bottom: 24 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke={chartColors.border} />
+        <XAxis dataKey="week" {...axisStyle}>
+          <Label {...xLabelProps(xLabel, -12)} />
+        </XAxis>
+        <YAxis tickFormatter={(v) => `${v}${unit ?? ''}`} width={56} {...axisStyle}>
+          <Label {...yLabelProps(yLabel)} />
+        </YAxis>
+        <Tooltip formatter={(value, name) => [`${value}${unit ?? ''}`, name]} {...tooltipStyle} />
+        {labels.map((label) => (
+          <Line
+            key={label}
+            type="monotone"
+            dataKey={label}
+            stroke={colorMap[label] ?? chartColors.axisLabel}
+            strokeWidth={2}
+            dot={{ r: 3 }}
+            activeDot={{ r: 5 }}
           />
-          <YAxis
-            tick={{ fontSize: 11, fill: '#64748b' }}
-            tickFormatter={(v) => `${v}${unit ?? ''}`}
-            width={40}
-            axisLine={{ stroke: '#1e2736' }}
-            tickLine={{ stroke: '#1e2736' }}
-          />
-          <Tooltip
-            formatter={(value) => [`${value}${unit ?? ''}`, '']}
-            contentStyle={{ backgroundColor: '#1a2232', border: '1px solid #2a3444', borderRadius: 4, color: '#cbd5e1' }}
-            itemStyle={{ color: '#cbd5e1' }}
-            labelStyle={{ color: '#e2e8f0', fontWeight: 600 }}
-          />
-          {labels.map((label) => (
-            <Line
-              key={label}
-              type="monotone"
-              dataKey={label}
-              stroke={colorMap[label] ?? '#94a3b8'}
-              strokeWidth={2}
-              dot={{ r: 3 }}
-              activeDot={{ r: 5 }}
-            />
-          ))}
-        </LineChart>
-      </ResponsiveContainer>
-    </BaseChart>
+        ))}
+      </LineChart>
+    </ResponsiveContainer>
   )
 }

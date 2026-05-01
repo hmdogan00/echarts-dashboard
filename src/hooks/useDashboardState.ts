@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import type { LayoutItem } from 'react-grid-layout'
-import { chartConfigs, defaultLayout } from '../constants/chartConfigs'
+import type { ChartConfig } from '../constants/chartConfigs'
 
 type DashboardState = {
   layout: LayoutItem[]
@@ -10,24 +10,25 @@ type DashboardState = {
 
 const STORAGE_KEY = 'mindsite_dashboard_state'
 
-function buildDefaultState(): DashboardState {
+function defaultsFor(configs: ChartConfig[], defaultLayout: LayoutItem[]): DashboardState {
   return {
     layout: defaultLayout,
-    visibility: Object.fromEntries(chartConfigs.map((c) => [c.id, true])),
-    filters: Object.fromEntries(chartConfigs.map((c) => [c.id, []])),
+    visibility: Object.fromEntries(configs.map((c) => [c.id, true])),
+    filters: Object.fromEntries(configs.map((c) => [c.id, []])),
   }
 }
 
-function loadState(): DashboardState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return { ...buildDefaultState(), ...JSON.parse(raw) }
-  } catch {}
-  return buildDefaultState()
-}
-
-export function useDashboardState() {
-  const [state, setState] = useState<DashboardState>(loadState)
+export function useDashboardState(configs: ChartConfig[], defaultLayout: LayoutItem[]) {
+  const [state, setState] = useState<DashboardState>(() => {
+    const defaults = defaultsFor(configs, defaultLayout)
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      if (raw) return { ...defaults, ...JSON.parse(raw) }
+    } catch {
+      // corrupt or unavailable localStorage — fall through to defaults
+    }
+    return defaults
+  })
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -42,7 +43,6 @@ export function useDashboardState() {
 
   const setLayout = useCallback((incoming: readonly LayoutItem[]) => {
     setState((s) => {
-      // Merge: update items present in incoming, keep hidden items untouched
       const updated = new Map(s.layout.map((item) => [item.i, item]))
       for (const item of incoming) {
         updated.set(item.i, { ...item })
@@ -67,8 +67,8 @@ export function useDashboardState() {
 
   const reset = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY)
-    setState(buildDefaultState())
-  }, [])
+    setState(defaultsFor(configs, defaultLayout))
+  }, [configs, defaultLayout])
 
   return { state, setLayout, toggleChart, setFilter, reset }
 }
