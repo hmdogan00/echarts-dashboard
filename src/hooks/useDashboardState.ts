@@ -35,7 +35,7 @@ export function useDashboardState(configs: ChartConfig[], defaultLayout: LayoutI
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = setTimeout(() => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-    }, 300)
+    }, 1000)
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
